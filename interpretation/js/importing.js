@@ -374,6 +374,16 @@ function importMagic(file) {
     return value;
   }
 
+  function firstNumber() {
+    // Returns the first argument that is a non-empty number, or null
+    for(var i = 0; i < arguments.length; i++) {
+      var value = arguments[i];
+      if(value === undefined || value === null || String(value).trim() === "") continue;
+      if(!isNaN(value)) return Number(value);
+    }
+    return null;
+  }
+
   function CSV2Object(header, x) {
     var object = new Object();
     var parameters = x.split(/\t/);
@@ -467,7 +477,8 @@ function importMagic(file) {
           ageLow = NaNTo(ageLow, null);
           ageHigh = NaNTo(ageHigh, null);
 
-          var level = NaNTo(sample.level, null);
+          // Stratigraphic level: sample height, then site height, then "level" from old PMAG2 exports
+          var level = firstNumber(sample.height, site.height, sample.level);
           // Specimen volume in m³, or null when not given
           var volume = Number(object.volume) > 0 ? Number(object.volume) : null;
 
@@ -508,7 +519,7 @@ function importMagic(file) {
             "lithology": null,
             "name": object.specimen,
             "volume": volume === null ? null : 1E6 * volume,
-            "beddingStrike": Number(sample["bed_dip_direction"]) - 90 || 0,
+            "beddingStrike": roundToPrecisionOf(Number(sample["bed_dip_direction"]) - 90, sample["bed_dip_direction"]) || 0,
             "beddingDip": Number(sample["bed_dip"]) || 0,
             "coreAzimuth": Number(sample["azimuth"]) || 0,
             "coreDip": roundToPrecisionOf(dip + 90, dip),
